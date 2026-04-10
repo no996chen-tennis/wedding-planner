@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>婚礼规划助手</title>
+<style>
+/* ========== Reset & Base ========== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #FAFAF9;
+  --card: #FFFFFF;
+  --text: #1A1A1A;
+  --text2: #6B6B6B;
+  --text3: #A0A0A0;
+  --border: #E8E8E8;
+  --gold: #C9A96E;
+  --gold-light: #F5EFE0;
+  --gold-dark: #A88B4A;
+  --green: #5BAD7A;
+  --green-light: #EAF5EE;
+  --red: #D4574E;
+  --red-light: #FDEEEE;
+  --blue: #5B8FC9;
+  --blue-light: #EEF3FA;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-lg: 0 4px 12px rgba(0,0,0,0.08);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --nav-h: 60px;
+  --bottom-h: 72px;
+}
+html { font-size: 16px; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; border: none; background: none; font: inherit; color: inherit; }
+input, textarea, select {
+  font: inherit;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  width: 100%;
+  background: var(--card);
+  outline: none;
+  transition: border-color .2s;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--gold); }
+select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B6B6B' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; }
+
+/* ========== Layout ========== */
+.app { max-width: 480px; margin: 0 auto; padding-bottom: calc(var(--bottom-h) + 16px); }
+@media(min-width:768px) { .app { max-width: 720px; } }
+@media(min-width:1024px) { .app { max-width: 960px; } }
+
+/* Top Nav */
+.top-nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  height: var(--nav-h);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px;
+  max-width: 960px; margin: 0 auto;
+}
+.top-nav h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; }
+.top-nav h1 span { color: var(--gold); }
+.nav-actions { display: flex; gap: 8px; }
+.nav-btn {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg); transition: background .2s;
+}
+.nav-btn:hover { background: var(--gold-light); }
+.nav-btn svg { width: 18px; height: 18px; stroke: var(--text2); }
+
+/* Bottom Tab Bar */
+.bottom-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  height: var(--bottom-h);
+  display: flex; align-items: center; justify-content: space-around;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+.tab-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 6px 12px; border-radius: var(--radius-sm);
+  transition: all .2s; min-width: 56px;
+}
+.tab-btn svg { width: 22px; height: 22px; stroke: var(--text3); stroke-width: 1.8; fill: none; transition: all .2s; }
+.tab-btn span { font-size: 10px; color: var(--text3); font-weight: 500; transition: color .2s; }
+.tab-btn.active svg { stroke: var(--gold); }
+.tab-btn.active span { color: var(--gold); font-weight: 600; }
+
+/* Pages */
+.page { display: none; padding: 16px 20px; animation: fadeIn .3s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ========== Components ========== */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+.card-title { font-size: 14px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+
+/* Countdown */
+.countdown-card {
+  background: linear-gradient(135deg, #1A1A1A 0%, #2D2D2D 100%);
+  color: white;
+  text-align: center;
+  padding: 32px 20px;
+}
+.countdown-card .label { font-size: 13px; color: rgba(255,255,255,0.6); margin-bottom: 4px; }
+.countdown-card .couple { font-size: 22px; font-weight: 300; letter-spacing: 2px; margin-bottom: 4px; }
+.countdown-card .couple span { color: var(--gold); }
+.countdown-card .date-display { font-size: 13px; color: rgba(255,255,255,0.5); margin-bottom: 20px; }
+.countdown-nums { display: flex; justify-content: center; gap: 24px; }
+.countdown-nums .num-block { text-align: center; }
+.countdown-nums .num { font-size: 36px; font-weight: 200; color: var(--gold); line-height: 1; }
+.countdown-nums .unit { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 4px; }
+
+/* Progress Ring */
+.progress-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media(min-width:768px) { .progress-grid { grid-template-columns: repeat(4, 1fr); } }
+.progress-item {
+  background: var(--card); border-radius: var(--radius); padding: 16px;
+  box-shadow: var(--shadow); text-align: center;
+}
+.progress-item .p-label { font-size: 12px; color: var(--text3); margin-bottom: 8px; }
+.progress-item .p-value { font-size: 24px; font-weight: 300; color: var(--text); }
+.progress-item .p-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+/* Timeline */
+.timeline-phase {
+  margin-bottom: 24px;
+}
+.phase-header {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 12px; cursor: pointer; user-select: none;
+}
+.phase-dot {
+  width: 10px; height: 10px; border-radius: 50%; background: var(--gold);
+  flex-shrink: 0; position: relative;
+}
+.phase-dot::after {
+  content: ''; position: absolute; left: 4px; top: 10px;
+  width: 2px; height: 28px; background: var(--border);
+}
+.timeline-phase:last-child .phase-dot::after { display: none; }
+.phase-name { font-size: 16px; font-weight: 600; flex: 1; }
+.phase-count { font-size: 12px; color: var(--text3); background: var(--bg); padding: 2px 10px; border-radius: 99px; }
+.phase-arrow { width: 16px; height: 16px; stroke: var(--text3); transition: transform .3s; }
+.phase-header.collapsed .phase-arrow { transform: rotate(-90deg); }
+
+.task-list { margin-left: 22px; padding-left: 16px; border-left: 2px solid var(--border); }
+.task-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.task-item:last-child { border-bottom: none; }
+.task-check {
+  width: 22px; height: 22px; border: 2px solid var(--border); border-radius: 50%;
+  flex-shrink: 0; margin-top: 1px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .3s;
+}
+.task-check.done { background: var(--gold); border-color: var(--gold); }
+.task-check.done svg { opacity: 1; }
+.task-check svg { width: 12px; height: 12px; stroke: white; stroke-width: 3; fill: none; opacity: 0; transition: opacity .2s; }
+.task-text { flex: 1; font-size: 14px; line-height: 1.5; }
+.task-text.done { color: var(--text3); text-decoration: line-through; }
+.task-note { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+/* Budget */
+.budget-summary {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 1px;
+  background: var(--border); border-radius: var(--radius); overflow: hidden;
+  margin-bottom: 16px;
+}
+.budget-summary .bs-item { background: var(--card); padding: 16px; text-align: center; }
+.budget-summary .bs-label { font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+.budget-summary .bs-value { font-size: 20px; font-weight: 300; }
+.budget-summary .bs-value.over { color: var(--red); }
+.budget-summary .bs-value.under { color: var(--green); }
+
+.budget-bar { height: 6px; background: var(--bg); border-radius: 3px; margin-bottom: 20px; overflow: hidden; }
+.budget-bar-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-dark)); border-radius: 3px; transition: width .5s ease; }
+.budget-bar-fill.over { background: linear-gradient(90deg, var(--red), #B73A33); }
+
+.budget-category {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 0; border-bottom: 1px solid var(--border);
+}
+.budget-category:last-child { border-bottom: none; }
+.bc-left { display: flex; align-items: center; gap: 12px; }
+.bc-icon { width: 36px; height: 36px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 16px; }
+.bc-name { font-size: 14px; font-weight: 500; }
+.bc-detail { font-size: 12px; color: var(--text3); }
+.bc-right { text-align: right; }
+.bc-amount { font-size: 14px; font-weight: 500; }
+.bc-budget { font-size: 12px; color: var(--text3); }
+
+/* Guests */
+.guest-stats { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.gs-chip {
+  padding: 6px 14px; border-radius: 99px; font-size: 13px; font-weight: 500;
+  background: var(--bg); color: var(--text2);
+}
+.gs-chip.invited { background: var(--blue-light); color: var(--blue); }
+.gs-chip.confirmed { background: var(--green-light); color: var(--green); }
+.gs-chip.declined { background: var(--red-light); color: var(--red); }
+
+.guest-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid var(--border);
+}
+.guest-item:last-child { border-bottom: none; }
+.guest-avatar {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: var(--gold-light); color: var(--gold-dark);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 600; flex-shrink: 0;
+}
+.guest-info { flex: 1; min-width: 0; }
+.guest-name { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.guest-meta { font-size: 12px; color: var(--text3); }
+.guest-status-badge {
+  padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 600; flex-shrink: 0;
+}
+.badge-invited { background: var(--blue-light); color: var(--blue); }
+.badge-confirmed { background: var(--green-light); color: var(--green); }
+.badge-declined { background: var(--red-light); color: var(--red); }
+
+/* Vendors */
+.vendor-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 0; border-bottom: 1px solid var(--border);
+}
+.vendor-item:last-child { border-bottom: none; }
+.vendor-icon {
+  width: 42px; height: 42px; border-radius: var(--radius-sm);
+  background: var(--gold-light); color: var(--gold-dark);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.vendor-info { flex: 1; min-width: 0; }
+.vendor-name { font-size: 14px; font-weight: 500; }
+.vendor-type { font-size: 12px; color: var(--text3); }
+.vendor-contact { font-size: 12px; color: var(--gold-dark); }
+.vendor-actions { display: flex; gap: 8px; }
+.vendor-act-btn {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--bg); display: flex; align-items: center; justify-content: center;
+}
+.vendor-act-btn svg { width: 16px; height: 16px; stroke: var(--text2); fill: none; }
+
+/* Buttons */
+.btn-primary {
+  background: var(--text); color: white; border: none;
+  padding: 12px 24px; border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 500; width: 100%;
+  transition: opacity .2s;
+}
+.btn-primary:hover { opacity: 0.85; }
+.btn-outline {
+  background: transparent; color: var(--text); border: 1px solid var(--border);
+  padding: 10px 20px; border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 500; transition: all .2s;
+}
+.btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+.btn-gold {
+  background: var(--gold); color: white; border: none;
+  padding: 12px 24px; border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 500; transition: opacity .2s;
+}
+.btn-gold:hover { opacity: 0.85; }
+.btn-sm { padding: 8px 16px; font-size: 13px; }
+.btn-danger { color: var(--red); }
+
+.add-bar {
+  display: flex; gap: 8px; margin-bottom: 16px;
+}
+.add-bar input { flex: 1; }
+
+/* Modal */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.4); backdrop-filter: blur(4px);
+  align-items: flex-end; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+@media(min-width:768px) { .modal-overlay.open { align-items: center; } }
+.modal {
+  background: var(--card); border-radius: var(--radius) var(--radius) 0 0;
+  width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto;
+  padding: 24px 20px 32px; animation: slideUp .3s ease;
+}
+@media(min-width:768px) { .modal { border-radius: var(--radius); } }
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: none; } }
+.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.modal-header h3 { font-size: 18px; font-weight: 600; }
+.modal-close { width: 32px; height: 32px; border-radius: 50%; background: var(--bg); display: flex; align-items: center; justify-content: center; }
+.modal-close svg { width: 16px; height: 16px; stroke: var(--text2); }
+.form-group { margin-bottom: 16px; }
+.form-label { font-size: 13px; font-weight: 500; color: var(--text2); margin-bottom: 6px; display: block; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* Setup screen */
+.setup-screen {
+  min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; padding: 40px 20px;
+  text-align: center;
+}
+.setup-screen .logo { font-size: 48px; margin-bottom: 8px; }
+.setup-screen h2 { font-size: 24px; font-weight: 300; margin-bottom: 4px; letter-spacing: 1px; }
+.setup-screen .sub { font-size: 14px; color: var(--text3); margin-bottom: 40px; }
+.setup-form { width: 100%; max-width: 360px; }
+.setup-form .form-group { text-align: left; }
+
+/* Data mgmt */
+.data-section { margin-top: 24px; }
+.data-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.data-btns button { flex: 1; min-width: 120px; }
+
+/* Empty state */
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text3); }
+.empty-state .empty-icon { font-size: 40px; margin-bottom: 12px; }
+.empty-state p { font-size: 14px; }
+
+/* Section header */
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.section-title { font-size: 20px; font-weight: 600; }
+
+/* Toast */
+.toast {
+  position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
+  background: var(--text); color: white; padding: 10px 20px;
+  border-radius: 99px; font-size: 13px; z-index: 300;
+  opacity: 0; transition: opacity .3s; pointer-events: none;
+}
+.toast.show { opacity: 1; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* Page-specific adjustments */
+.page-title { font-size: 24px; font-weight: 300; letter-spacing: 0.5px; margin-bottom: 20px; }
+</style>
+</head>
+<body>
+
+<!-- ========== Setup Screen ========== -->
+<div id="setupScreen" class="setup-screen">
+  <div class="logo">💍</div>
+  <h2>婚礼规划助手</h2>
+  <p class="sub">开始规划你们的完美婚礼</p>
+  <div class="setup-form">
+    <div class="form-group">
+      <label class="form-label">新郎姓名</label>
+      <input type="text" id="setupGroom" placeholder="例：张三">
+    </div>
+    <div class="form-group">
+      <label class="form-label">新娘姓名</label>
+      <input type="text" id="setupBride" placeholder="例：李四">
+    </div>
+    <div class="form-group">
+      <label class="form-label">婚礼日期</label>
+      <input type="date" id="setupDate">
+    </div>
+    <div class="form-group">
+      <label class="form-label">总预算（元）</label>
+      <input type="number" id="setupBudget" placeholder="例：100000">
+    </div>
+    <button class="btn-primary" onclick="completeSetup()" style="margin-top:12px">开始规划</button>
+  </div>
+</div>
+
+<!-- ========== Main App ========== -->
+<div id="mainApp" style="display:none">
+
+<!-- Top Navigation -->
+<nav class="top-nav">
+  <h1>💍 <span id="navCouple"></span></h1>
+  <div class="nav-actions">
+    <button class="nav-btn" onclick="openSettings()" title="设置">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- Page: Dashboard -->
+<div id="pageDashboard" class="page active">
+  <div class="card countdown-card">
+    <div class="label">距离婚礼还有</div>
+    <div class="couple" id="dashCouple"></div>
+    <div class="date-display" id="dashDate"></div>
+    <div class="countdown-nums" id="countdown"></div>
+  </div>
+
+  <div class="progress-grid" id="dashProgress"></div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="card-title">近期待办</div>
+    <div id="dashUpcoming"></div>
+  </div>
+</div>
+
+<!-- Page: Timeline -->
+<div id="pageTimeline" class="page">
+  <div class="section-header">
+    <h2 class="section-title">时间线</h2>
+    <button class="btn-outline btn-sm" onclick="openAddTask()">+ 添加</button>
+  </div>
+  <div id="timelineContainer"></div>
+</div>
+
+<!-- Page: Budget -->
+<div id="pageBudget" class="page">
+  <div class="section-header">
+    <h2 class="section-title">预算管理</h2>
+    <button class="btn-outline btn-sm" onclick="openAddBudgetItem()">+ 添加</button>
+  </div>
+  <div class="card">
+    <div class="budget-summary" id="budgetSummary"></div>
+    <div class="budget-bar"><div class="budget-bar-fill" id="budgetBar"></div></div>
+    <div id="budgetCategories"></div>
+  </div>
+</div>
+
+<!-- Page: Guests -->
+<div id="pageGuests" class="page">
+  <div class="section-header">
+    <h2 class="section-title">宾客管理</h2>
+    <button class="btn-outline btn-sm" onclick="openAddGuest()">+ 添加</button>
+  </div>
+  <div class="guest-stats" id="guestStats"></div>
+  <div class="card">
+    <div id="guestList"></div>
+  </div>
+</div>
+
+<!-- Page: Vendors -->
+<div id="pageVendors" class="page">
+  <div class="section-header">
+    <h2 class="section-title">供应商</h2>
+    <button class="btn-outline btn-sm" onclick="openAddVendor()">+ 添加</button>
+  </div>
+  <div class="card">
+    <div id="vendorList"></div>
+  </div>
+</div>
+
+<!-- Bottom Tab Bar -->
+<nav class="bottom-bar">
+  <button class="tab-btn active" data-page="pageDashboard" onclick="switchPage('pageDashboard', this)">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>首页</span>
+  </button>
+  <button class="tab-btn" data-page="pageTimeline" onclick="switchPage('pageTimeline', this)">
+    <svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M7 7l10 10M17 7L7 17"/></svg>
+    <span>时间线</span>
+  </button>
+  <button class="tab-btn" data-page="pageBudget" onclick="switchPage('pageBudget', this)">
+    <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+    <span>预算</span>
+  </button>
+  <button class="tab-btn" data-page="pageGuests" onclick="switchPage('pageGuests', this)">
+    <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    <span>宾客</span>
+  </button>
+  <button class="tab-btn" data-page="pageVendors" onclick="switchPage('pageVendors', this)">
+    <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+    <span>供应商</span>
+  </button>
+</nav>
+
+</div><!-- end mainApp -->
+
+<!-- ========== Modals ========== -->
+<!-- Add Task Modal -->
+<div class="modal-overlay" id="modalAddTask">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>添加待办</h3>
+      <button class="modal-close" onclick="closeModal('modalAddTask')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">任务内容</label>
+      <input type="text" id="taskContent" placeholder="例：确认婚宴场地">
+    </div>
+    <div class="form-group">
+      <label class="form-label">所属阶段</label>
+      <select id="taskPhase">
+        <option value="6m">提前 6 个月</option>
+        <option value="4m">提前 4 个月</option>
+        <option value="2m">提前 2 个月</option>
+        <option value="1m">提前 1 个月</option>
+        <option value="2w">提前 2 周</option>
+        <option value="1w">提前 1 周</option>
+        <option value="day">婚礼当天</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">备注（可选）</label>
+      <input type="text" id="taskNote" placeholder="补充说明">
+    </div>
+    <button class="btn-primary" onclick="addTask()">添加</button>
+  </div>
+</div>
+
+<!-- Add Budget Item Modal -->
+<div class="modal-overlay" id="modalAddBudget">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>添加预算项</h3>
+      <button class="modal-close" onclick="closeModal('modalAddBudget')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">分类</label>
+      <select id="budgetCat">
+        <option value="venue">场地</option>
+        <option value="catering">餐饮</option>
+        <option value="photo">摄影摄像</option>
+        <option value="dress">婚纱礼服</option>
+        <option value="decor">布置装饰</option>
+        <option value="makeup">化妆造型</option>
+        <option value="ring">戒指首饰</option>
+        <option value="car">婚车</option>
+        <option value="invite">请柬喜糖</option>
+        <option value="host">司仪主持</option>
+        <option value="honeymoon">蜜月旅行</option>
+        <option value="other">其他</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">项目名称</label>
+      <input type="text" id="budgetItemName" placeholder="例：XX酒店宴会厅">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">预算金额</label>
+        <input type="number" id="budgetItemPlan" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">实际花费</label>
+        <input type="number" id="budgetItemActual" placeholder="0">
+      </div>
+    </div>
+    <button class="btn-primary" onclick="addBudgetItem()">添加</button>
+  </div>
+</div>
+
+<!-- Add Guest Modal -->
+<div class="modal-overlay" id="modalAddGuest">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>添加宾客</h3>
+      <button class="modal-close" onclick="closeModal('modalAddGuest')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">姓名</label>
+      <input type="text" id="guestName" placeholder="宾客姓名">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">关系</label>
+        <select id="guestRelation">
+          <option value="family-groom">男方亲属</option>
+          <option value="family-bride">女方亲属</option>
+          <option value="friend-groom">男方朋友</option>
+          <option value="friend-bride">女方朋友</option>
+          <option value="colleague-groom">男方同事</option>
+          <option value="colleague-bride">女方同事</option>
+          <option value="other">其他</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">状态</label>
+        <select id="guestStatus">
+          <option value="invited">已邀请</option>
+          <option value="confirmed">已确认</option>
+          <option value="declined">已婉拒</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">桌号（可选）</label>
+        <input type="text" id="guestTable" placeholder="例：A1">
+      </div>
+      <div class="form-group">
+        <label class="form-label">随行人数</label>
+        <input type="number" id="guestPlus" placeholder="0" value="0" min="0">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">电话（可选）</label>
+      <input type="tel" id="guestPhone" placeholder="手机号">
+    </div>
+    <button class="btn-primary" onclick="addGuest()">添加</button>
+  </div>
+</div>
+
+<!-- Add Vendor Modal -->
+<div class="modal-overlay" id="modalAddVendor">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>添加供应商</h3>
+      <button class="modal-close" onclick="closeModal('modalAddVendor')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">供应商名称</label>
+      <input type="text" id="vendorName" placeholder="例：XX婚庆公司">
+    </div>
+    <div class="form-group">
+      <label class="form-label">类型</label>
+      <select id="vendorType">
+        <option value="venue">场地</option>
+        <option value="catering">餐饮</option>
+        <option value="photo">摄影摄像</option>
+        <option value="dress">婚纱礼服</option>
+        <option value="decor">布置装饰</option>
+        <option value="makeup">化妆造型</option>
+        <option value="car">婚车</option>
+        <option value="host">司仪主持</option>
+        <option value="other">其他</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">联系人</label>
+      <input type="text" id="vendorPerson" placeholder="联系人姓名">
+    </div>
+    <div class="form-group">
+      <label class="form-label">电话</label>
+      <input type="tel" id="vendorPhone" placeholder="手机号">
+    </div>
+    <div class="form-group">
+      <label class="form-label">备注（可选）</label>
+      <input type="text" id="vendorNote" placeholder="价格、套餐等信息">
+    </div>
+    <button class="btn-primary" onclick="addVendor()">添加</button>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-overlay" id="modalSettings">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>设置</h3>
+      <button class="modal-close" onclick="closeModal('modalSettings')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">新郎姓名</label>
+      <input type="text" id="settGroom">
+    </div>
+    <div class="form-group">
+      <label class="form-label">新娘姓名</label>
+      <input type="text" id="settBride">
+    </div>
+    <div class="form-group">
+      <label class="form-label">婚礼日期</label>
+      <input type="date" id="settDate">
+    </div>
+    <div class="form-group">
+      <label class="form-label">总预算（元）</label>
+      <input type="number" id="settBudget">
+    </div>
+    <button class="btn-primary" onclick="saveSettings()">保存</button>
+
+    <div class="data-section">
+      <div class="card-title">数据管理</div>
+      <div class="data-btns">
+        <button class="btn-outline btn-sm" onclick="exportData()">📤 导出数据</button>
+        <button class="btn-outline btn-sm" onclick="triggerImport()">📥 导入数据</button>
+      </div>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+      <button class="btn-outline btn-sm btn-danger" style="width:100%;margin-top:12px" onclick="resetAll()">🗑 清除所有数据</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ========== Data Layer ==========
+const STORE_KEY = 'wedding_planner_data';
+const DEFAULT_TASKS = {
+  '6m': [
+    { id: 't1', text: '确定婚礼预算总额', note: '与双方家庭沟通', done: false },
+    { id: 't2', text: '确定婚礼日期', note: '查看黄历、避开亲友冲突', done: false },
+    { id: 't3', text: '预订婚宴场地', note: '热门场地需提前半年以上', done: false },
+    { id: 't4', text: '开始看婚纱/礼服', note: '定制款需要3-4个月', done: false },
+    { id: 't5', text: '选定婚庆公司', note: '对比至少3家，看案例', done: false },
+    { id: 't6', text: '选定摄影摄像团队', note: '看真实婚礼作品', done: false },
+  ],
+  '4m': [
+    { id: 't7', text: '确定司仪/主持人', note: '', done: false },
+    { id: 't8', text: '确定化妆造型师', note: '提前试妆', done: false },
+    { id: 't9', text: '选购婚戒', note: '刻字需要时间', done: false },
+    { id: 't10', text: '拍婚纱照', note: '选片修片约需1个月', done: false },
+    { id: 't11', text: '初步拟定宾客名单', note: '与双方父母确认', done: false },
+    { id: 't12', text: '确定婚礼主题和色系', note: '', done: false },
+  ],
+  '2m': [
+    { id: 't13', text: '发送请柬/电子邀请函', note: '确认宾客出席情况', done: false },
+    { id: 't14', text: '确定婚宴菜单', note: '注意宾客饮食禁忌', done: false },
+    { id: 't15', text: '预订婚车', note: '', done: false },
+    { id: 't16', text: '购买喜糖喜烟', note: '按最终人数调整', done: false },
+    { id: 't17', text: '确定蜜月行程', note: '签证提前办理', done: false },
+    { id: 't18', text: '婚纱礼服最终试穿', note: '确认尺寸无误', done: false },
+  ],
+  '1m': [
+    { id: 't19', text: '与婚庆公司对接流程', note: '确认时间表', done: false },
+    { id: 't20', text: '确认最终宾客人数', note: '通知酒店调整桌数', done: false },
+    { id: 't21', text: '安排座位表', note: '', done: false },
+    { id: 't22', text: '准备婚礼誓词', note: '', done: false },
+    { id: 't23', text: '购买伴手礼', note: '', done: false },
+    { id: 't24', text: '与伴郎伴娘沟通职责', note: '', done: false },
+  ],
+  '2w': [
+    { id: 't25', text: '婚礼彩排', note: '提前走一遍流程', done: false },
+    { id: 't26', text: '确认所有供应商到场时间', note: '', done: false },
+    { id: 't27', text: '准备红包零钱', note: '堵门游戏、工作人员红包', done: false },
+    { id: 't28', text: '美甲/护肤最后冲刺', note: '', done: false },
+  ],
+  '1w': [
+    { id: 't29', text: '再次确认所有预订', note: '场地、婚车、花艺等', done: false },
+    { id: 't30', text: '打包婚礼当天物品清单', note: '戒指、红包、备用物品', done: false },
+    { id: 't31', text: '给伴郎伴娘发最终流程', note: '', done: false },
+    { id: 't32', text: '早睡养精蓄锐', note: '保持好心情', done: false },
+  ],
+  'day': [
+    { id: 't33', text: '早起化妆造型', note: '预留充足时间', done: false },
+    { id: 't34', text: '接亲/堵门游戏', note: '', done: false },
+    { id: 't35', text: '婚礼仪式', note: '享受这一刻', done: false },
+    { id: 't36', text: '婚宴敬酒', note: '控制节奏，注意身体', done: false },
+    { id: 't37', text: '送客 & 清点礼金', note: '', done: false },
+  ],
+};
+
+const PHASE_NAMES = {
+  '6m': '提前 6 个月', '4m': '提前 4 个月', '2m': '提前 2 个月',
+  '1m': '提前 1 个月', '2w': '提前 2 周', '1w': '提前 1 周', 'day': '婚礼当天'
+};
+const PHASE_ORDER = ['6m','4m','2m','1m','2w','1w','day'];
+
+const CAT_META = {
+  venue: { icon: '🏛', name: '场地', bg: '#FFF8F0' },
+  catering: { icon: '🍽', name: '餐饮', bg: '#FFF5F5' },
+  photo: { icon: '📸', name: '摄影摄像', bg: '#F0F7FF' },
+  dress: { icon: '👗', name: '婚纱礼服', bg: '#FFF0F8' },
+  decor: { icon: '🌸', name: '布置装饰', bg: '#F5FFF0' },
+  makeup: { icon: '💄', name: '化妆造型', bg: '#FFF0F5' },
+  ring: { icon: '💍', name: '戒指首饰', bg: '#FFFBF0' },
+  car: { icon: '🚗', name: '婚车', bg: '#F0F5FF' },
+  invite: { icon: '💌', name: '请柬喜糖', bg: '#FFF0F0' },
+  host: { icon: '🎤', name: '司仪主持', bg: '#F5F0FF' },
+  honeymoon: { icon: '✈️', name: '蜜月旅行', bg: '#F0FFFF' },
+  other: { icon: '📦', name: '其他', bg: '#F5F5F5' },
+};
+
+const RELATION_NAMES = {
+  'family-groom': '男方亲属', 'family-bride': '女方亲属',
+  'friend-groom': '男方朋友', 'friend-bride': '女方朋友',
+  'colleague-groom': '男方同事', 'colleague-bride': '女方同事',
+  'other': '其他',
+};
+
+function loadData() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || null; } catch(e) { return null; }
+}
+function saveData(data) {
+  localStorage.setItem(STORE_KEY, JSON.stringify(data));
+}
+function initDefaultData(groom, bride, date, budget) {
+  return {
+    groom, bride, date, budget: Number(budget) || 100000,
+    tasks: JSON.parse(JSON.stringify(DEFAULT_TASKS)),
+    budgetItems: [],
+    guests: [],
+    vendors: [],
+    nextId: 100
+  };
+}
+function getNextId(data) { return 'id_' + (data.nextId++); }
+
+// ========== App Init ==========
+let appData = loadData();
+
+if (appData) {
+  document.getElementById('setupScreen').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'block';
+  renderAll();
+} else {
+  // Set default date to 6 months from now
+  const d = new Date(); d.setMonth(d.getMonth() + 6);
+  document.getElementById('setupDate').value = d.toISOString().split('T')[0];
+}
+
+function completeSetup() {
+  const g = document.getElementById('setupGroom').value.trim();
+  const b = document.getElementById('setupBride').value.trim();
+  const d = document.getElementById('setupDate').value;
+  const bu = document.getElementById('setupBudget').value;
+  if (!g || !b || !d) { showToast('请填写新郎、新娘姓名和婚礼日期'); return; }
+  appData = initDefaultData(g, b, d, bu);
+  saveData(appData);
+  document.getElementById('setupScreen').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'block';
+  renderAll();
+}
+
+// ========== Navigation ==========
+function switchPage(pageId, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+// ========== Render All ==========
+function renderAll() {
+  renderNav();
+  renderDashboard();
+  renderTimeline();
+  renderBudget();
+  renderGuests();
+  renderVendors();
+}
+
+// ========== Dashboard ==========
+function renderNav() {
+  document.getElementById('navCouple').textContent = appData.groom + ' & ' + appData.bride;
+}
+
+function renderDashboard() {
+  document.getElementById('dashCouple').innerHTML = appData.groom + ' <span>&</span> ' + appData.bride;
+  const wDate = new Date(appData.date);
+  document.getElementById('dashDate').textContent = wDate.getFullYear() + '年' + (wDate.getMonth()+1) + '月' + wDate.getDate() + '日';
+
+  // Countdown
+  const now = new Date();
+  const diff = wDate - now;
+  const el = document.getElementById('countdown');
+  if (diff <= 0) {
+    el.innerHTML = '<div style="color:var(--gold);font-size:20px;">🎉 婚礼快乐！</div>';
+  } else {
+    const days = Math.floor(diff / 86400000);
+    const hours = Math.floor((diff % 86400000) / 3600000);
+    const mins = Math.floor((diff % 3600000) / 60000);
+    el.innerHTML = `
+      <div class="num-block"><div class="num">${days}</div><div class="unit">天</div></div>
+      <div class="num-block"><div class="num">${hours}</div><div class="unit">时</div></div>
+      <div class="num-block"><div class="num">${mins}</div><div class="unit">分</div></div>
+    `;
+  }
+
+  // Progress
+  let totalTasks = 0, doneTasks = 0;
+  PHASE_ORDER.forEach(p => {
+    (appData.tasks[p] || []).forEach(t => { totalTasks++; if(t.done) doneTasks++; });
+  });
+  const totalBudget = appData.budget;
+  const spent = appData.budgetItems.reduce((s,i) => s + (Number(i.actual) || 0), 0);
+  const guestCount = appData.guests.length;
+  const confirmed = appData.guests.filter(g => g.status === 'confirmed').length;
+
+  document.getElementById('dashProgress').innerHTML = `
+    <div class="progress-item">
+      <div class="p-label">任务进度</div>
+      <div class="p-value">${totalTasks ? Math.round(doneTasks/totalTasks*100) : 0}%</div>
+      <div class="p-sub">${doneTasks}/${totalTasks} 已完成</div>
+    </div>
+    <div class="progress-item">
+      <div class="p-label">预算使用</div>
+      <div class="p-value">${totalBudget ? Math.round(spent/totalBudget*100) : 0}%</div>
+      <div class="p-sub">¥${spent.toLocaleString()}</div>
+    </div>
+    <div class="progress-item">
+      <div class="p-label">宾客确认</div>
+      <div class="p-value">${confirmed}</div>
+      <div class="p-sub">共 ${guestCount} 人</div>
+    </div>
+    <div class="progress-item">
+      <div class="p-label">供应商</div>
+      <div class="p-value">${appData.vendors.length}</div>
+      <div class="p-sub">已联系</div>
+    </div>
+  `;
+
+  // Upcoming tasks (first 5 undone)
+  const upcoming = [];
+  for (const p of PHASE_ORDER) {
+    for (const t of (appData.tasks[p] || [])) {
+      if (!t.done && upcoming.length < 5) upcoming.push({...t, phase: p});
+    }
+  }
+  const upEl = document.getElementById('dashUpcoming');
+  if (upcoming.length === 0) {
+    upEl.innerHTML = '<div class="empty-state"><p>所有任务已完成 🎉</p></div>';
+  } else {
+    upEl.innerHTML = upcoming.map(t => `
+      <div class="task-item">
+        <div class="task-check ${t.done?'done':''}" onclick="toggleTask('${t.phase}','${t.id}')">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div>
+          <div class="task-text ${t.done?'done':''}">${t.text}</div>
+          <div class="task-note">${PHASE_NAMES[t.phase]}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+// ========== Timeline ==========
+function renderTimeline() {
+  const container = document.getElementById('timelineContainer');
+  container.innerHTML = PHASE_ORDER.map(phase => {
+    const tasks = appData.tasks[phase] || [];
+    const doneCount = tasks.filter(t => t.done).length;
+    return `
+      <div class="timeline-phase">
+        <div class="phase-header" onclick="togglePhase(this)">
+          <div class="phase-dot"></div>
+          <div class="phase-name">${PHASE_NAMES[phase]}</div>
+          <div class="phase-count">${doneCount}/${tasks.length}</div>
+          <svg class="phase-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="task-list">
+          ${tasks.map(t => `
+            <div class="task-item">
+              <div class="task-check ${t.done?'done':''}" onclick="toggleTask('${phase}','${t.id}')">
+                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div style="flex:1">
+                <div class="task-text ${t.done?'done':''}">${t.text}</div>
+                ${t.note ? '<div class="task-note">'+t.note+'</div>' : ''}
+              </div>
+              <button onclick="deleteTask('${phase}','${t.id}')" style="padding:4px;opacity:0.3" title="删除">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function togglePhase(el) {
+  el.classList.toggle('collapsed');
+  const list = el.nextElementSibling;
+  list.style.display = el.classList.contains('collapsed') ? 'none' : 'block';
+}
+
+function toggleTask(phase, id) {
+  const tasks = appData.tasks[phase];
+  const t = tasks.find(x => x.id === id);
+  if (t) { t.done = !t.done; saveData(appData); renderAll(); }
+}
+
+function deleteTask(phase, id) {
+  appData.tasks[phase] = appData.tasks[phase].filter(x => x.id !== id);
+  saveData(appData); renderAll();
+}
+
+function openAddTask() { openModal('modalAddTask'); }
+function addTask() {
+  const text = document.getElementById('taskContent').value.trim();
+  const phase = document.getElementById('taskPhase').value;
+  const note = document.getElementById('taskNote').value.trim();
+  if (!text) { showToast('请输入任务内容'); return; }
+  if (!appData.tasks[phase]) appData.tasks[phase] = [];
+  appData.tasks[phase].push({ id: getNextId(appData), text, note, done: false });
+  saveData(appData);
+  document.getElementById('taskContent').value = '';
+  document.getElementById('taskNote').value = '';
+  closeModal('modalAddTask');
+  renderAll();
+  showToast('已添加');
+}
+
+// ========== Budget ==========
+function renderBudget() {
+  const total = appData.budget;
+  const planned = appData.budgetItems.reduce((s,i) => s + (Number(i.planned) || 0), 0);
+  const spent = appData.budgetItems.reduce((s,i) => s + (Number(i.actual) || 0), 0);
+  const remain = total - spent;
+  const pct = total ? Math.min(spent/total*100, 100) : 0;
+
+  document.getElementById('budgetSummary').innerHTML = `
+    <div class="bs-item"><div class="bs-label">总预算</div><div class="bs-value">¥${total.toLocaleString()}</div></div>
+    <div class="bs-item"><div class="bs-label">已花费</div><div class="bs-value">¥${spent.toLocaleString()}</div></div>
+    <div class="bs-item"><div class="bs-label">剩余</div><div class="bs-value ${remain<0?'over':'under'}">¥${remain.toLocaleString()}</div></div>
+  `;
+
+  const bar = document.getElementById('budgetBar');
+  bar.style.width = pct + '%';
+  bar.className = 'budget-bar-fill' + (spent > total ? ' over' : '');
+
+  // Group by category
+  const cats = {};
+  appData.budgetItems.forEach(item => {
+    if (!cats[item.cat]) cats[item.cat] = { planned: 0, actual: 0, items: [] };
+    cats[item.cat].planned += Number(item.planned) || 0;
+    cats[item.cat].actual += Number(item.actual) || 0;
+    cats[item.cat].items.push(item);
+  });
+
+  const catsEl = document.getElementById('budgetCategories');
+  if (Object.keys(cats).length === 0) {
+    catsEl.innerHTML = '<div class="empty-state"><div class="empty-icon">💰</div><p>还没有预算项<br>点击右上角"添加"开始记录</p></div>';
+  } else {
+    catsEl.innerHTML = Object.entries(cats).map(([cat, data]) => {
+      const meta = CAT_META[cat] || CAT_META.other;
+      return `
+        <div class="budget-category">
+          <div class="bc-left">
+            <div class="bc-icon" style="background:${meta.bg}">${meta.icon}</div>
+            <div>
+              <div class="bc-name">${meta.name}</div>
+              <div class="bc-detail">${data.items.length} 项</div>
+            </div>
+          </div>
+          <div class="bc-right">
+            <div class="bc-amount">¥${data.actual.toLocaleString()}</div>
+            <div class="bc-budget">预算 ¥${data.planned.toLocaleString()}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+function openAddBudgetItem() { openModal('modalAddBudget'); }
+function addBudgetItem() {
+  const cat = document.getElementById('budgetCat').value;
+  const name = document.getElementById('budgetItemName').value.trim();
+  const planned = document.getElementById('budgetItemPlan').value;
+  const actual = document.getElementById('budgetItemActual').value;
+  if (!name) { showToast('请输入项目名称'); return; }
+  appData.budgetItems.push({ id: getNextId(appData), cat, name, planned: Number(planned)||0, actual: Number(actual)||0 });
+  saveData(appData);
+  document.getElementById('budgetItemName').value = '';
+  document.getElementById('budgetItemPlan').value = '';
+  document.getElementById('budgetItemActual').value = '';
+  closeModal('modalAddBudget');
+  renderAll();
+  showToast('已添加');
+}
+
+// ========== Guests ==========
+function renderGuests() {
+  const guests = appData.guests;
+  const invited = guests.filter(g => g.status === 'invited').length;
+  const confirmed = guests.filter(g => g.status === 'confirmed').length;
+  const declined = guests.filter(g => g.status === 'declined').length;
+  const totalPeople = guests.reduce((s,g) => s + 1 + (Number(g.plus)||0), 0);
+
+  document.getElementById('guestStats').innerHTML = `
+    <div class="gs-chip">共 ${guests.length} 人 (含随行 ${totalPeople})</div>
+    <div class="gs-chip invited">待确认 ${invited}</div>
+    <div class="gs-chip confirmed">已确认 ${confirmed}</div>
+    <div class="gs-chip declined">已婉拒 ${declined}</div>
+  `;
+
+  const listEl = document.getElementById('guestList');
+  if (guests.length === 0) {
+    listEl.innerHTML = '<div class="empty-state"><div class="empty-icon">👥</div><p>还没有宾客<br>点击右上角"添加"开始录入</p></div>';
+  } else {
+    listEl.innerHTML = guests.map(g => {
+      const statusClass = 'badge-' + g.status;
+      const statusText = g.status === 'confirmed' ? '已确认' : g.status === 'declined' ? '已婉拒' : '待确认';
+      const rel = RELATION_NAMES[g.relation] || '';
+      const initial = g.name.charAt(0);
+      return `
+        <div class="guest-item">
+          <div class="guest-avatar">${initial}</div>
+          <div class="guest-info">
+            <div class="guest-name">${g.name}${g.plus>0?' +'+g.plus:''}</div>
+            <div class="guest-meta">${rel}${g.table?' · 桌号:'+g.table:''}</div>
+          </div>
+          <select onchange="updateGuestStatus('${g.id}',this.value)" style="width:auto;padding:4px 28px 4px 10px;font-size:12px;border-radius:99px" class="guest-status-badge ${statusClass}">
+            <option value="invited" ${g.status==='invited'?'selected':''}>待确认</option>
+            <option value="confirmed" ${g.status==='confirmed'?'selected':''}>已确认</option>
+            <option value="declined" ${g.status==='declined'?'selected':''}>已婉拒</option>
+          </select>
+          <button onclick="deleteGuest('${g.id}')" style="padding:4px;opacity:0.3" title="删除">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+function updateGuestStatus(id, status) {
+  const g = appData.guests.find(x => x.id === id);
+  if (g) { g.status = status; saveData(appData); renderAll(); }
+}
+
+function deleteGuest(id) {
+  appData.guests = appData.guests.filter(x => x.id !== id);
+  saveData(appData); renderAll();
+}
+
+function openAddGuest() { openModal('modalAddGuest'); }
+function addGuest() {
+  const name = document.getElementById('guestName').value.trim();
+  if (!name) { showToast('请输入宾客姓名'); return; }
+  appData.guests.push({
+    id: getNextId(appData),
+    name,
+    relation: document.getElementById('guestRelation').value,
+    status: document.getElementById('guestStatus').value,
+    table: document.getElementById('guestTable').value.trim(),
+    plus: Number(document.getElementById('guestPlus').value) || 0,
+    phone: document.getElementById('guestPhone').value.trim()
+  });
+  saveData(appData);
+  document.getElementById('guestName').value = '';
+  document.getElementById('guestTable').value = '';
+  document.getElementById('guestPlus').value = '0';
+  document.getElementById('guestPhone').value = '';
+  closeModal('modalAddGuest');
+  renderAll();
+  showToast('已添加');
+}
+
+// ========== Vendors ==========
+function renderVendors() {
+  const listEl = document.getElementById('vendorList');
+  if (appData.vendors.length === 0) {
+    listEl.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><p>还没有供应商<br>点击右上角"添加"开始记录</p></div>';
+  } else {
+    listEl.innerHTML = appData.vendors.map(v => {
+      const meta = CAT_META[v.type] || CAT_META.other;
+      return `
+        <div class="vendor-item">
+          <div class="vendor-icon" style="background:${meta.bg}">${meta.icon}</div>
+          <div class="vendor-info">
+            <div class="vendor-name">${v.name}</div>
+            <div class="vendor-type">${meta.name}${v.person ? ' · ' + v.person : ''}</div>
+            ${v.phone ? '<div class="vendor-contact">📞 '+v.phone+'</div>' : ''}
+            ${v.note ? '<div class="vendor-contact" style="color:var(--text3)">'+v.note+'</div>' : ''}
+          </div>
+          <button onclick="deleteVendor('${v.id}')" style="padding:4px;opacity:0.3" title="删除">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+function openAddVendor() { openModal('modalAddVendor'); }
+function addVendor() {
+  const name = document.getElementById('vendorName').value.trim();
+  if (!name) { showToast('请输入供应商名称'); return; }
+  appData.vendors.push({
+    id: getNextId(appData),
+    name,
+    type: document.getElementById('vendorType').value,
+    person: document.getElementById('vendorPerson').value.trim(),
+    phone: document.getElementById('vendorPhone').value.trim(),
+    note: document.getElementById('vendorNote').value.trim()
+  });
+  saveData(appData);
+  document.getElementById('vendorName').value = '';
+  document.getElementById('vendorPerson').value = '';
+  document.getElementById('vendorPhone').value = '';
+  document.getElementById('vendorNote').value = '';
+  closeModal('modalAddVendor');
+  renderAll();
+  showToast('已添加');
+}
+
+function deleteVendor(id) {
+  appData.vendors = appData.vendors.filter(x => x.id !== id);
+  saveData(appData); renderAll();
+}
+
+// ========== Settings ==========
+function openSettings() {
+  document.getElementById('settGroom').value = appData.groom;
+  document.getElementById('settBride').value = appData.bride;
+  document.getElementById('settDate').value = appData.date;
+  document.getElementById('settBudget').value = appData.budget;
+  openModal('modalSettings');
+}
+
+function saveSettings() {
+  appData.groom = document.getElementById('settGroom').value.trim() || appData.groom;
+  appData.bride = document.getElementById('settBride').value.trim() || appData.bride;
+  appData.date = document.getElementById('settDate').value || appData.date;
+  appData.budget = Number(document.getElementById('settBudget').value) || appData.budget;
+  saveData(appData);
+  closeModal('modalSettings');
+  renderAll();
+  showToast('已保存');
+}
+
+// ========== Data Import/Export ==========
+function exportData() {
+  const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '婚礼规划数据_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('数据已导出');
+}
+
+function triggerImport() { document.getElementById('importFile').click(); }
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (data.groom && data.bride && data.date) {
+        appData = data;
+        saveData(appData);
+        renderAll();
+        closeModal('modalSettings');
+        showToast('数据已导入');
+      } else {
+        showToast('文件格式不正确');
+      }
+    } catch(err) { showToast('导入失败：文件无法解析'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function resetAll() {
+  if (confirm('确定要清除所有数据吗？此操作不可恢复！')) {
+    localStorage.removeItem(STORE_KEY);
+    location.reload();
+  }
+}
+
+// ========== Modal Helpers ==========
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+});
+
+// ========== Toast ==========
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ========== Countdown Timer ==========
+setInterval(() => { if (appData) renderDashboard(); }, 60000);
+</script>
+
+</body>
+</html>
